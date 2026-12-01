@@ -30,7 +30,8 @@ bool inRect(vec2 p, vec2 mn, vec2 mx)
 
 void main()
 {
-    vec2 uv = vUV;
+    // Inset the digit so zero reads as a numeral, not a panel border.
+    vec2 uv = (vUV - vec2(0.13, 0.10)) / vec2(0.74, 0.80);
     bool lit = false;
 
     // segment 0: top
@@ -50,9 +51,9 @@ void main()
 
     if (lit) {
         // bright yellow-ish segment
-        gl_FragColor = vec4(1.0, 1.0, 0.2, 1.0);
+        gl_FragColor = vec4(1.0, 0.77, 0.30, 1.0);
     } else {
         // dark background
-        gl_FragColor = vec4(0.05, 0.05, 0.05, 1.0);
+        gl_FragColor = vec4(0.04, 0.08, 0.13, 1.0);
     }
 }
