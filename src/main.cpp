@@ -1,5 +1,5 @@
 // =====================
-// A2_Carnival - main.cpp
+// DuckLoop - main.cpp
 // =====================
 
 #include <string>
@@ -421,7 +421,7 @@ int main(int argc, char **argv)
     glutInitDisplayMode(GLUT_DOUBLE | GLUT_RGB | GLUT_DEPTH);
     glutInitWindowSize(vWidth, vHeight);
     glutInitWindowPosition(200, 30);
-    glutCreateWindow("A1 Carnival - Duck Booth");
+    glutCreateWindow("DuckLoop | Carnival Arcade");
 
     glewExperimental = GL_TRUE;
     GLenum err = glewInit();
