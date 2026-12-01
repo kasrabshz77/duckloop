@@ -1,6 +1,8 @@
 # DuckLoop
 
-An interactive 3D carnival arcade game built in C++ with OpenGL and GLSL. Aim at moving duck targets, fire projectiles and explore the scene with an orbit camera.
+![DuckLoop gameplay — animated targets, aiming, scoring and camera movement](docs/gameplay.gif)
+
+An interactive 3D carnival arcade game built in **C++**, **OpenGL** and **GLSL**. Aim at moving duck targets, fire projectiles and explore the scene with an orbit camera.
 
 DuckLoop combines real-time rendering, procedural geometry and mathematical animation with a playable target-shooting game.
 
@@ -57,6 +59,12 @@ Run the executable from the repository root so it can locate the shaders and tex
 | `src/WaveMesh.*` | Procedural wave geometry and GPU buffers |
 | `shaders/` | GLSL rendering for the ground, targets, laser and scoreboard |
 | `textures/` | Ground and booth surface textures |
+
+## Gameplay screenshots
+
+| Angled camera | Front view |
+| --- | --- |
+| ![Angled gameplay view](docs/gameplay.png) | ![Front gameplay view](docs/gameplay-front.png) |
 
 ## Dependencies and credits
 
