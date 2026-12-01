@@ -8,9 +8,10 @@ DuckLoop combines real-time rendering, procedural geometry and mathematical anim
 
 - Five independently offset duck targets moving along a continuous parametric path.
 - Interactive aiming, projectile movement, hit detection and target reset.
-- Shader-based bullseyes, laser targeting and a score display (last digit of the score).
+- Shader-based bullseyes, laser targeting, an in-world seven-segment display and a full-score HUD.
 - Procedural wave geometry, textured surfaces and hierarchical 3D models.
 - Orbit camera, zoom and animation controls.
+- Gradient backdrop, a compact arcade interface and multisampling where supported.
 
 ## Controls
 
