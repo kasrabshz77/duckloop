@@ -1,33 +1,76 @@
-# Carnival A2 — recovery copy
+# DuckLoop
 
-Private working copy reconstructed from VS Code local-history snapshots and the original A1 archive. This is not a verified copy of the original submitted ZIP.
+![DuckLoop gameplay — animated targets, aiming, scoring and camera movement](docs/gameplay.gif)
 
-## Build on macOS
+An interactive 3D carnival arcade game built in **C++**, **OpenGL** and **GLSL**. Aim at moving duck targets, fire projectiles and explore the scene with an orbit camera.
 
-Use Apple Command Line Tools (install with `xcode-select --install` if needed) and Homebrew. From this folder:
+DuckLoop combines real-time rendering, procedural geometry and mathematical animation with a playable target-shooting game.
 
-```sh
+## Features
+
+- Five independently offset duck targets moving along a continuous parametric path.
+- Interactive aiming, projectile movement, hit detection and target reset.
+- Shader-based bullseyes, laser targeting, an in-world seven-segment display and a full-score HUD.
+- Procedural wave geometry, textured surfaces and hierarchical 3D models.
+- Orbit camera, zoom and animation controls.
+- Gradient backdrop, a compact arcade interface and multisampling where supported.
+
+## Controls
+
+| Input | Action |
+| --- | --- |
+| Left mouse drag | Orbit the camera |
+| Right mouse drag | Zoom |
+| Left / right arrows | Rotate the launcher |
+| Up / down arrows | Adjust launcher height |
+| B | Fire a projectile |
+| Space | Toggle target animation |
+| F | Toggle squash animation |
+| T | Toggle the trough |
+
+Mouse-wheel zoom depends on the GLUT implementation.
+
+## Build and run (macOS)
+
+Requires a C++17 compiler, Apple Command Line Tools, Homebrew, GLEW and GLM. The renderer uses OpenGL's compatibility features and Apple's native GLUT framework.
+
+```bash
+xcode-select --install # only if Command Line Tools are missing
 brew install glew glm
-curl -fL https://raw.githubusercontent.com/nothings/stb/master/stb_image.h -o src/stb_image.h
-bash build_macos.sh
-./build/carnival
 ```
 
-The image loader is obtained from the original [stb project](https://github.com/nothings/stb). It is not bundled because it was missing from both archives and could not be downloaded in the recovery environment. The upstream header contains its license notice. Use the project root as the working directory so the game can locate its `textures/` and `shaders/` folders.
+From the repository root:
 
-## Controls (original README)
+```bash
+curl -fL https://raw.githubusercontent.com/nothings/stb/master/stb_image.h -o src/stb_image.h
+bash build_macos.sh
+./build/duckloop
+```
 
-- Left mouse drag: orbit camera.
-- Right mouse drag: zoom. Scroll support may depend on the GLUT implementation; native Apple GLUT does not register a wheel callback here.
-- Arrow keys: aim.
-- B: fire.
+Run the executable from the repository root so it can locate the shaders and textures. The build script targets macOS; other platforms are not currently verified.
 
-## Recovery notes
+## Implementation
 
-- Recovered `main.cpp` and all mesh implementation/header snapshots unchanged except for removal of an unused FreeGLUT include in `CubeMesh.cpp`, for consistency with native macOS GLUT. No gameplay logic was rewritten.
-- Copied `Vectors.h` from A1; its original author notice remains intact. Verify permission to redistribute course-provided code and headers before publishing to GitHub.
-- Moved `shaders:target.vert` to `shaders/target.vert` and renamed `shaders/target.frag.cpp` to `shaders/target.frag`. Other active shaders are unchanged.
-- Added three newly generated substitute textures. Their visual appearance is not a recovery of the original assets.
-- Kept the original recovered README as `README_original.txt` and the older root-level ground shader snapshots under `recovery_archive/` for reference.
-- `build_macos.sh` is a newly provided build helper; it is not part of the original submission.
-- No original video, original textures, final ZIP checksum or macOS build/run validation was available. Test the application before treating this as fully restored.
+| Component | Role |
+| --- | --- |
+| `src/main.cpp` | Scene rendering, input, animation, game state and collisions |
+| `src/CubeMesh.*` | Cube geometry and material rendering |
+| `src/QuadMesh.*` | Ground geometry and mesh rendering |
+| `src/WaveMesh.*` | Procedural wave geometry and GPU buffers |
+| `shaders/` | GLSL rendering for the ground, targets, laser and scoreboard |
+| `textures/` | Ground and booth surface textures |
+
+## Gameplay screenshots
+
+| Angled camera | Front view |
+| --- | --- |
+| ![Angled gameplay view](docs/gameplay.png) | ![Front gameplay view](docs/gameplay-front.png) |
+
+## Dependencies and credits
+
+- [GLEW](https://glew.sourceforge.net/): OpenGL extension loading.
+- [GLM](https://github.com/g-truc/glm): graphics mathematics.
+- [stb_image](https://github.com/nothings/stb): image decoding; obtained separately during setup.
+- `Vectors.h`: Song Ho Ahn; original copyright and author notice retained.
+
+Third-party components remain subject to their respective terms. No repository-wide open-source license is asserted.

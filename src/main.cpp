@@ -1,5 +1,5 @@
 // =====================
-// A2_Carnival - main.cpp
+// DuckLoop - main.cpp
 // =====================
 
 #include <string>
@@ -178,15 +178,15 @@ static GLuint loadTexture2D(const char* path)
 // --------------------
 // Window size
 // --------------------
-const int vWidth  = 650;
-const int vHeight = 500;
+const int vWidth  = 1000;
+const int vHeight = 680;
 
 // --------------------
 // Light
 // --------------------
-GLfloat light_ambient[]  = {0.15f, 0.15f, 0.15f, 1.0f};
-GLfloat light_diffuse[]  = {0.90f, 0.90f, 0.90f, 1.0f};
-GLfloat light_specular[] = {0.00f, 0.00f, 0.00f, 1.0f};
+GLfloat light_ambient[]  = {0.32f, 0.32f, 0.34f, 1.0f};
+GLfloat light_diffuse[]  = {0.80f, 0.78f, 0.72f, 1.0f};
+GLfloat light_specular[] = {0.18f, 0.18f, 0.18f, 1.0f};
 
 // --------------------
 // Booth dimensions (world coords)
@@ -418,10 +418,17 @@ Pose targetPose(float u)
 int main(int argc, char **argv)
 {
     glutInit(&argc, argv);
-    glutInitDisplayMode(GLUT_DOUBLE | GLUT_RGB | GLUT_DEPTH);
+    const unsigned int displayMode = GLUT_DOUBLE | GLUT_RGB | GLUT_DEPTH;
+    glutInitDisplayMode(displayMode);
+#ifdef GLUT_MULTISAMPLE
+    // Request antialiasing only if this GLUT implementation supports it.
+    glutInitDisplayMode(displayMode | GLUT_MULTISAMPLE);
+    if (!glutGet(GLUT_DISPLAY_MODE_POSSIBLE))
+        glutInitDisplayMode(displayMode);
+#endif
     glutInitWindowSize(vWidth, vHeight);
     glutInitWindowPosition(200, 30);
-    glutCreateWindow("A1 Carnival - Duck Booth");
+    glutCreateWindow("DuckLoop | Carnival Arcade");
 
     glewExperimental = GL_TRUE;
     GLenum err = glewInit();
@@ -495,9 +502,16 @@ void initOpenGL(int w, int h)
 
     // ----- Core GL state -----
     glEnable(GL_DEPTH_TEST);
+#ifdef GL_MULTISAMPLE
+    if (GLEW_VERSION_1_3 || GLEW_ARB_multisample) {
+        GLint sampleBuffers = 0;
+        glGetIntegerv(GL_SAMPLE_BUFFERS, &sampleBuffers);
+        if (sampleBuffers > 0) glEnable(GL_MULTISAMPLE);
+    }
+#endif
     glEnable(GL_NORMALIZE);
     glShadeModel(GL_SMOOTH);
-    glClearColor(0.6f, 0.7f, 0.9f, 1.0f);
+    glClearColor(0.10f, 0.17f, 0.25f, 1.0f);
 
     glMatrixMode(GL_MODELVIEW);
     glLoadIdentity();
@@ -611,7 +625,7 @@ void reshape(int w, int h)
 
     glMatrixMode(GL_PROJECTION);
     glLoadIdentity();
-    gluPerspective(60.0, (GLdouble)w / (GLdouble)h, 0.2, 140.0);
+    gluPerspective(60.0, (GLdouble)(w > 0 ? w : 1) / (GLdouble)(h > 0 ? h : 1), 0.2, 140.0);
 }
 
 // -------------------------------------------------
@@ -656,11 +670,122 @@ static void drawTopWaveRim()
 }
 
 // -------------------------------------------------
+// Screen-space backdrop and arcade HUD
+// -------------------------------------------------
+static void beginScreenOverlay(float width, float height)
+{
+    glPushAttrib(GL_ENABLE_BIT | GL_CURRENT_BIT | GL_COLOR_BUFFER_BIT |
+                 GL_DEPTH_BUFFER_BIT | GL_TRANSFORM_BIT | GL_LIGHTING_BIT);
+    glDisable(GL_LIGHTING);
+    glDisable(GL_TEXTURE_2D);
+    glDisable(GL_DEPTH_TEST);
+    glDisable(GL_CULL_FACE);
+    glDepthMask(GL_FALSE);
+    glEnable(GL_BLEND);
+    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+
+    glMatrixMode(GL_PROJECTION);
+    glPushMatrix();
+    glLoadIdentity();
+    glOrtho(0.0, width, 0.0, height, -1.0, 1.0);
+    glMatrixMode(GL_MODELVIEW);
+    glPushMatrix();
+    glLoadIdentity();
+}
+
+static void endScreenOverlay()
+{
+    glMatrixMode(GL_MODELVIEW);
+    glPopMatrix();
+    glMatrixMode(GL_PROJECTION);
+    glPopMatrix();
+    glPopAttrib();
+}
+
+static void drawBackdrop()
+{
+    beginScreenOverlay(1.0f, 1.0f);
+    glShadeModel(GL_SMOOTH);
+    glBegin(GL_QUADS);
+        glColor3f(0.42f, 0.56f, 0.61f);
+        glVertex2f(0.0f, 0.0f); glVertex2f(1.0f, 0.0f);
+        glColor3f(0.08f, 0.15f, 0.25f);
+        glVertex2f(1.0f, 1.0f); glVertex2f(0.0f, 1.0f);
+    glEnd();
+    endScreenOverlay();
+}
+
+static void hudRect(float x, float y, float width, float height)
+{
+    glBegin(GL_QUADS);
+        glVertex2f(x, y); glVertex2f(x + width, y);
+        glVertex2f(x + width, y + height); glVertex2f(x, y + height);
+    glEnd();
+}
+
+static int hudTextWidth(void* font, const std::string& text)
+{
+    int width = 0;
+    for (unsigned char c : text) width += glutBitmapWidth(font, c);
+    return width;
+}
+
+static void hudText(float x, float y, void* font, const std::string& text)
+{
+    glRasterPos2f(x, y);
+    for (unsigned char c : text) glutBitmapCharacter(font, c);
+}
+
+static void drawHUD()
+{
+    GLint viewport[4];
+    glGetIntegerv(GL_VIEWPORT, viewport);
+    const float w = static_cast<float>(viewport[2]);
+    const float h = static_cast<float>(viewport[3]);
+    if (w < 320.0f || h < 160.0f) return;
+
+    beginScreenOverlay(w, h);
+    const float margin = 16.0f;
+    const float topY = h - margin - 52.0f;
+    const std::string score = "SCORE  " + std::to_string(gScore);
+    const float scoreWidth = static_cast<float>(hudTextWidth(GLUT_BITMAP_HELVETICA_18, score)) + 36.0f;
+
+    glColor4f(0.04f, 0.08f, 0.13f, 0.88f);
+    hudRect(margin, topY, 180.0f, 52.0f);
+    hudRect(w - margin - scoreWidth, topY, scoreWidth, 52.0f);
+    glColor4f(1.0f, 0.77f, 0.30f, 1.0f);
+    hudRect(margin, topY, 3.0f, 52.0f);
+    hudRect(w - margin - scoreWidth, topY, 3.0f, 52.0f);
+
+    glColor3f(0.99f, 0.96f, 0.88f);
+    hudText(margin + 15.0f, topY + 29.0f, GLUT_BITMAP_HELVETICA_18, "DuckLoop");
+    glColor3f(0.69f, 0.81f, 0.84f);
+    hudText(margin + 15.0f, topY + 11.0f, GLUT_BITMAP_HELVETICA_12, "CARNIVAL ARCADE");
+    glColor3f(1.0f, 0.77f, 0.30f);
+    hudText(w - margin - scoreWidth + 18.0f, topY + 20.0f, GLUT_BITMAP_HELVETICA_18, score);
+
+    const std::string help = w >= 640.0f
+        ? "ARROWS  Aim     |     B  Fire     |     LEFT DRAG  Orbit     |     RIGHT DRAG  Zoom"
+        : "ARROWS  Aim     |     B  Fire";
+    const float helpWidth = static_cast<float>(hudTextWidth(GLUT_BITMAP_HELVETICA_12, help)) + 28.0f;
+    if (helpWidth <= w - 2.0f * margin) {
+        const float left = (w - helpWidth) * 0.5f;
+        glColor4f(0.04f, 0.08f, 0.13f, 0.86f);
+        hudRect(left, margin, helpWidth, 30.0f);
+        glColor3f(0.99f, 0.96f, 0.88f);
+        hudText(left + 14.0f, margin + 11.0f, GLUT_BITMAP_HELVETICA_12, help);
+    }
+
+    endScreenOverlay();
+}
+
+// -------------------------------------------------
 // Display
 // -------------------------------------------------
 void display(void)
 {
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+    drawBackdrop();
 
     glMatrixMode(GL_MODELVIEW);
     glLoadIdentity();
@@ -847,6 +972,7 @@ if (gBulletActive && !targetDown[i]) {
         }
     glPopMatrix();
 
+    drawHUD();
     glutSwapBuffers();
 }
 
@@ -1439,16 +1565,7 @@ void drawScoreboard()
     glPushMatrix();
         // Higher above the roof and closer to camera
         glTranslatef(0.0f, boothTopY + 6.0f, 2.0f);
-        glScalef(4.0f, 2.5f, 1.0f);
-
-        // "strings"
-        glBegin(GL_LINES);
-            glColor3f(0.15f, 0.15f, 0.15f);
-            glVertex3f(-0.4f,  0.8f, 0.0f);
-            glVertex3f(-0.4f,  1.4f, 0.0f);
-            glVertex3f( 0.4f,  0.8f, 0.0f);
-            glVertex3f( 0.4f,  1.4f, 0.0f);
-        glEnd();
+        glScalef(2.7f, 2.5f, 1.0f);
 
         // Scoreboard quad (shader uses uDigit + texcoords)
         glBegin(GL_QUADS);
