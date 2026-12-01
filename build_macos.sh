@@ -20,5 +20,5 @@ clang++ -std=c++17 -O2 -Wno-deprecated-declarations \
   -I"$GLEW/include" -I"$GLM/include" \
   src/main.cpp src/CubeMesh.cpp src/QuadMesh.cpp src/WaveMesh.cpp \
   -L"$GLEW/lib" -Wl,-rpath,"$GLEW/lib" -lGLEW \
-  -framework OpenGL -framework GLUT -o build/carnival
-printf '\nBuild finished. Run from the project root with ./build/carnival\n'
+  -framework OpenGL -framework GLUT -o build/duckloop
+printf '\nBuild finished. Run from the project root with ./build/duckloop\n'
